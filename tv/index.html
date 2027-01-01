@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Ce soir, sur la télé</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:radial-gradient(circle at 78% 40%,#3a0f0a,#0b0a0c 62%);color:#fff;font:400 2.1vw/1.4 system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center}
+main{display:flex;align-items:center;width:88vw}.g{flex:1;padding-right:5vw}h1{font-size:4.6vw;line-height:1.08;margin:0 0 3vh;font-weight:700}ol{margin:0;padding-left:1.3em}li{margin-bottom:1.6vh}#c{font-size:5.6vw;font-weight:700;letter-spacing:.08em;line-height:1.1;margin:.6vh 0 0;color:#ffc933;white-space:nowrap}p{margin:2.4vh 0 0}#e{color:#d8cfd6;font-size:1.7vw}
+#q{width:27vw;height:27vw;background:#fff;border-radius:1vw;padding:1.4vw;flex:none}#q svg{width:100%;height:100%;display:block}button{font:inherit;font-weight:600;font-size:1.7vw;color:#fff;background:#2a262d;border:0;border-radius:.5vw;padding:1.2vh 1.6vw;margin-top:2.4vh}button:focus{outline:.3vw solid #ffc933}
+@media(orientation:portrait){body{font-size:18px}main{flex-direction:column-reverse;padding:24px 0}.g{padding:24px 0 0}h1{font-size:30px}#c{font-size:38px}#q{width:60vw;height:60vw}#e,button{font-size:16px}}</style></head>
+<body><main><div class="g"><h1>Votre téléphone devient la télécommande</h1><ol><li>Scannez ce code avec l'appareil photo du téléphone.</li><li>Ou touchez l'icône de projection sur le site, puis entrez :</li></ol><div id="c">…</div><p id="e" role="status">Préparation…</p><button id="o" autofocus>Plein écran avec le son</button></div><div id="q"></div></main>
+<script src="../soir/mqtt.js"></script><script src="../soir/qr.js"></script><script src="../soir/tele.js"></script>
+<script>
+(function(){var A="ACDEFGHJKLMNPRTUVWXY34679",c="";try{c=localStorage.getItem("grelot-tv")||""}catch(e){}
+if(!/^[A-Z0-9]{8}$/.test(c)){c="";var r=new Uint8Array(40);crypto.getRandomValues(r);for(var i=0;i<40&&c.length<8;i++)if(r[i]<250)c+=A[r[i]%25];try{localStorage.setItem("grelot-tv",c)}catch(e){}}
+var $=function(i){return document.getElementById(i)};$("c").textContent=c.slice(0,4)+"-"+c.slice(4);
+var q=qrcode(0,"M");q.addData(new URL("../soir/",location.href).href+"#tv="+c);q.make();$("q").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
+var L=Relais(c,"tele",function(m){if(typeof m.cle=="string"&&/^[\w-]{22}$/.test(m.cle)){$("e").textContent="Téléphone connecté. Ouverture du jeu…";try{localStorage.setItem("grelot-cle",JSON.stringify(m.cle))}catch(e){}L.fin();setTimeout(function(){location.replace("../soir/?tele=1#"+m.cle)},300)}});
+setInterval(function(){var l=L.enLigne();$("e").textContent=/Ouverture/.test($("e").textContent)?$("e").textContent:l?"En attente de votre téléphone…":"Connexion à Internet…";if(l)L.envoie({att:1})},1200);
+$("o").onclick=function(){try{var p=document.documentElement.requestFullscreen();if(p)p.catch(function(){})}catch(e){}this.hidden=true};$("o").focus()})();
+</script></body></html>
